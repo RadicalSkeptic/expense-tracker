@@ -28,22 +28,26 @@ def data_from_file() -> dict:
     return data
 
 
-def add_expense(description: str, amount: int) -> str:
-    """Checks amount validity and returns whether expense addition was successful"""
-    if amount < 0:
-        return "Amount is invalid."
+def add_expense(description: str, amount: str) -> int | None:
+    """Checks amount validity and returns None or id of added expense"""
+    if amount is None or float(amount) < 0 or description is None:
+        return None
     data = data_from_file()
     id = new_id(data)
     data[id] = {"description": description, "amount": amount, "date": curr_date()}
     with open("expenses.json", "w") as file:
         json.dump(data, file)
-    return f"Expense added successfully (ID: {id})"
+    return id
 
 
 def list_expenses() -> str:
     """Returns all expenses as a string"""
-    expense_list = f"{'ID':<4} {'Date':<10} {'Description':<12} {'Amount':<10}\n"
+    expense_list = f"{'ID':<4} {'Date':<10} {'Amount':<10} {'Description':<12}\n"
     data = data_from_file()
     for id in data.keys():
-        expense_list += f"{id:<4} {data[id]['date']:<10} {data[id]['description']:<12} {data[id]['amount']:<10}\n"
+        expense_list += f"{id:<4} {data[id]['date']:<10} {data[id]['amount']:<10} {data[id]['description']:<12}\n"
     return expense_list
+
+
+def summary(month: str) -> float:
+    pass
