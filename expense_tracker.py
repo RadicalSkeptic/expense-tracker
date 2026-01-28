@@ -28,9 +28,19 @@ def data_from_file() -> dict:
     return data
 
 
+def write_to_file(data: dict):
+    """Writes input data to file"""
+    with open("expenses.json", "w") as file:
+        json.dump(data, file)
+
+
 def add_expense(description: str, amount: str) -> int | None:
     """Checks amount validity and returns None or id of added expense"""
-    if amount is None or float(amount) < 0 or description is None:
+    try:
+        amount_f = float(amount)
+    except ValueError:
+        return None
+    if amount_f < 0 or description is None:
         return None
     data = data_from_file()
     id = new_id(data)
@@ -49,5 +59,24 @@ def list_expenses() -> str:
     return expense_list
 
 
-def summary(month: str) -> float:
-    pass
+def summary(month: None | str) -> float:
+    """Returns str summarizing expense amount, optionally of a particular month"""
+    data = data_from_file()
+    expense = 0
+    if month is None:
+        for id in data.keys():
+            expense += float(data[id]["amount"])
+    else:
+        date = curr_date()
+    return expense
+
+
+def delete(id: str) -> bool:
+    """Deletes expense with input id"""
+    data = data_from_file()
+    if id in data.keys():
+        del data[id]
+        write_to_file(data)
+        return True
+    else:
+        return False
