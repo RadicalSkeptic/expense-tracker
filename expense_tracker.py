@@ -68,6 +68,10 @@ def summary(month: None | str) -> float:
             expense += float(data[id]["amount"])
     else:
         date = curr_date()
+        year_month = date[:5] + f"{int(month):02}"
+        for id in data.keys():
+            if data[id]["date"][:7] == year_month:
+                expense += float(data[id]["amount"])
     return expense
 
 
